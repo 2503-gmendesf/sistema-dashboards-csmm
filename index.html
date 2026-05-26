@@ -1,0 +1,1358 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SMM · Santa Maria Minas — Dashboards</title>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.6.0/dist/tabler-icons.min.css">
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --navy: #1C3A6E;
+  --blue: #2558A8;
+  --blue-l: #4A90D9;
+  --sky: #E8F1FC;
+  --bg: #F4F7FB;
+  --white: #fff;
+  --text: #1A2332;
+  --text2: #4A5568;
+  --text3: #8896B0;
+  --border: #E2E8F0;
+  --green: #16A34A;
+  --greenpale: #DCFCE7;
+  --amber: #D97706;
+  --amberpale: #FEF3C7;
+  --red: #DC2626;
+  --redpale: #FEE2E2;
+  --purple: #7C3AED;
+  --purplepale: #EDE9FE;
+  --sw: 248px;
+  --hh: 60px;
+  --r: 10px;
+  --rlg: 14px;
+  --sh: 0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.04);
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;font-family:'Plus Jakarta Sans',sans-serif;background:var(--bg);color:var(--text);font-size:14px}
+
+/* ─── LOGIN ─── */
+#login-screen{display:flex;align-items:center;justify-content:center;min-height:100vh;
+  background:var(--navy);background-image:radial-gradient(ellipse at 30% 20%,rgba(74,144,217,.25) 0%,transparent 60%),radial-gradient(ellipse at 80% 80%,rgba(37,88,168,.3) 0%,transparent 60%)}
+.login-card{background:var(--white);border-radius:20px;padding:40px;width:100%;max-width:420px;box-shadow:0 20px 60px rgba(0,0,0,.25)}
+.login-brand{text-align:center;margin-bottom:28px}
+.login-brand .brand-badge{display:inline-flex;align-items:center;gap:10px;background:var(--navy);color:#fff;border-radius:12px;padding:10px 18px;margin-bottom:12px}
+.login-brand .brand-badge i{font-size:24px}
+.login-brand .brand-name{font-size:18px;font-weight:800;letter-spacing:.5px}
+.login-brand h2{font-size:20px;font-weight:700;color:var(--text);margin-bottom:4px}
+.login-brand p{font-size:13px;color:var(--text3)}
+.form-group{margin-bottom:16px}
+.form-group label{display:block;font-size:12px;font-weight:600;color:var(--text2);margin-bottom:6px;text-transform:uppercase;letter-spacing:.5px}
+.form-group input{width:100%;padding:10px 14px;border:1.5px solid var(--border);border-radius:var(--r);font-family:inherit;font-size:14px;color:var(--text);outline:none;transition:border-color .2s}
+.form-group input:focus{border-color:var(--blue)}
+.btn-login{width:100%;padding:12px;background:var(--navy);color:#fff;border:none;border-radius:var(--r);font-family:inherit;font-size:15px;font-weight:700;cursor:pointer;transition:opacity .2s;margin-top:4px}
+.btn-login:hover{opacity:.9}
+.quick-access{margin-top:24px;border-top:1px solid var(--border);padding-top:20px}
+.quick-access h3{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:1px;margin-bottom:12px}
+.quick-user{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:8px;cursor:pointer;transition:background .15s;border:1px solid var(--border);margin-bottom:8px}
+.quick-user:hover{background:var(--sky);border-color:var(--blue-l)}
+.quick-avatar{width:34px;height:34px;border-radius:50%;color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;flex-shrink:0}
+.quick-info .name{font-size:13px;font-weight:600;color:var(--text)}
+.quick-info .role{font-size:11px;color:var(--text3)}
+
+/* ─── APP SHELL ─── */
+#app{display:none}
+#app.visible{display:block}
+
+/* SIDEBAR */
+#sidebar{position:fixed;left:0;top:0;width:var(--sw);height:100vh;background:var(--navy);display:flex;flex-direction:column;z-index:100;transition:transform .3s}
+.sidebar-header{padding:20px 16px 16px;border-bottom:1px solid rgba(255,255,255,.1)}
+.sidebar-brand{display:flex;align-items:center;gap:10px;color:#fff}
+.sidebar-brand i{font-size:26px;color:var(--blue-l)}
+.sidebar-brand-text .t1{font-size:16px;font-weight:800;line-height:1.1}
+.sidebar-brand-text .t2{font-size:10px;color:rgba(255,255,255,.55);text-transform:uppercase;letter-spacing:1px}
+.sidebar-user{padding:14px 16px;border-bottom:1px solid rgba(255,255,255,.1)}
+.sidebar-user .uname{font-size:13px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.sidebar-user .urole{font-size:11px;color:rgba(255,255,255,.5);margin-top:2px}
+.sidebar-user .uunit{font-size:11px;color:var(--blue-l);margin-top:1px}
+.sidebar-nav{flex:1;overflow-y:auto;padding:12px 0}
+.nav-section{padding:10px 16px 4px;font-size:10px;font-weight:700;color:rgba(255,255,255,.35);text-transform:uppercase;letter-spacing:1.2px}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 16px;color:rgba(255,255,255,.7);cursor:pointer;transition:all .15s;font-size:13px;font-weight:500;position:relative;user-select:none}
+.nav-item i{font-size:18px;width:22px;text-align:center;flex-shrink:0}
+.nav-item:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav-item.active{background:rgba(255,255,255,.12);color:#fff;font-weight:600}
+.nav-item.active::before{content:'';position:absolute;left:0;top:6px;bottom:6px;width:3px;background:var(--blue-l);border-radius:0 3px 3px 0}
+.sidebar-footer{padding:12px 16px;border-top:1px solid rgba(255,255,255,.1)}
+.btn-logout{display:flex;align-items:center;gap:8px;color:rgba(255,255,255,.6);cursor:pointer;font-size:13px;font-weight:500;padding:8px 0;transition:color .15s;background:none;border:none;font-family:inherit;width:100%}
+.btn-logout:hover{color:#fff}
+.btn-logout i{font-size:18px}
+
+/* TOPBAR */
+#topbar{position:fixed;top:0;left:var(--sw);right:0;height:var(--hh);background:var(--white);border-bottom:1px solid var(--border);display:flex;align-items:center;padding:0 24px;gap:16px;z-index:99}
+.topbar-title{flex:1;font-size:16px;font-weight:700;color:var(--text)}
+.topbar-right{display:flex;align-items:center;gap:12px}
+.period-select{padding:6px 10px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit;font-size:13px;color:var(--text2);background:var(--white);cursor:pointer;outline:none}
+.period-select:focus{border-color:var(--blue)}
+.role-badge{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+.role-badge.diretor_geral{background:var(--sky);color:var(--blue)}
+.role-badge.diretor{background:var(--purplepale);color:var(--purple)}
+.role-badge.coordenador{background:var(--greenpale);color:var(--green)}
+.role-badge.professor{background:var(--amberpale);color:var(--amber)}
+.topbar-avatar{width:34px;height:34px;border-radius:50%;background:var(--navy);color:#fff;display:flex;align-items:center;justify-content:center;font-size:13px;font-weight:700;cursor:pointer}
+.hamburger{display:none;background:none;border:none;cursor:pointer;padding:6px;color:var(--text2)}
+.hamburger i{font-size:22px}
+
+/* MAIN CONTENT */
+#main{margin-left:var(--sw);padding-top:var(--hh);min-height:100vh}
+.page{display:none;padding:28px 28px 40px;animation:fadeIn .2s ease}
+.page.active{display:block}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+
+/* PAGE HEADER */
+.page-header{margin-bottom:24px}
+.page-header h1{font-size:22px;font-weight:800;color:var(--text)}
+.page-header p{font-size:13px;color:var(--text3);margin-top:4px}
+
+/* KPI CARDS */
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:24px}
+.kpi-card{background:var(--white);border-radius:var(--rlg);border:1px solid var(--border);box-shadow:var(--sh);padding:20px;overflow:hidden}
+.kpi-card .kpi-label{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:8px}
+.kpi-card .kpi-value{font-size:28px;font-weight:800;color:var(--text);line-height:1}
+.kpi-card .kpi-sub{font-size:12px;color:var(--text3);margin-top:6px;display:flex;align-items:center;gap:4px}
+.kpi-icon{width:40px;height:40px;border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:20px;float:right;margin-top:-4px;flex-shrink:0}
+.kpi-icon.blue{background:var(--sky);color:var(--blue)}
+.kpi-icon.green{background:var(--greenpale);color:var(--green)}
+.kpi-icon.amber{background:var(--amberpale);color:var(--amber)}
+.kpi-icon.red{background:var(--redpale);color:var(--red)}
+.kpi-icon.purple{background:var(--purplepale);color:var(--purple)}
+.trend{display:inline-flex;align-items:center;gap:2px;font-size:11px;font-weight:600;padding:2px 6px;border-radius:20px}
+.trend.up{background:var(--greenpale);color:var(--green)}
+.trend.down{background:var(--redpale);color:var(--red)}
+.trend.neutral{background:var(--sky);color:var(--blue)}
+
+/* CHARTS GRID */
+.charts-grid{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:16px}
+.chart-card{background:var(--white);border-radius:var(--rlg);border:1px solid var(--border);box-shadow:var(--sh);padding:20px}
+.chart-card.full{grid-column:1/-1}
+.chart-card h3{font-size:13px;font-weight:700;color:var(--text);margin-bottom:4px}
+.chart-card .chart-sub{font-size:11px;color:var(--text3);margin-bottom:16px}
+.chart-wrap{position:relative}
+
+/* FILTERS */
+.filters-bar{background:var(--white);border-radius:var(--rlg);border:1px solid var(--border);box-shadow:var(--sh);padding:14px 20px;margin-bottom:20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.filter-group{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.filter-label{font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+.pill{padding:5px 12px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;border:1.5px solid var(--border);background:var(--white);color:var(--text2);transition:all .15s;user-select:none}
+.pill:hover{border-color:var(--blue-l);color:var(--blue)}
+.pill.active{background:var(--navy);color:#fff;border-color:var(--navy)}
+.filter-select{padding:5px 10px;border:1.5px solid var(--border);border-radius:8px;font-family:inherit;font-size:12px;color:var(--text2);background:var(--white);cursor:pointer;outline:none}
+.filter-select:focus{border-color:var(--blue)}
+
+/* TABLE */
+.table-card{background:var(--white);border-radius:var(--rlg);border:1px solid var(--border);box-shadow:var(--sh);overflow:hidden;margin-top:16px}
+.table-header{padding:16px 20px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.table-header h3{font-size:13px;font-weight:700;color:var(--text)}
+.table-header span{font-size:12px;color:var(--text3)}
+.tbl-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+table th{padding:11px 16px;text-align:left;font-size:11px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid var(--border);white-space:nowrap;background:var(--bg)}
+table td{padding:12px 16px;font-size:13px;color:var(--text2);border-bottom:1px solid var(--border)}
+table tr:last-child td{border-bottom:none}
+table tbody tr:hover{background:#fafbfd}
+.badge{display:inline-flex;align-items:center;gap:3px;padding:3px 8px;border-radius:20px;font-size:11px;font-weight:600}
+.badge.green{background:var(--greenpale);color:var(--green)}
+.badge.red{background:var(--redpale);color:var(--red)}
+.badge.amber{background:var(--amberpale);color:var(--amber)}
+.badge.blue{background:var(--sky);color:var(--blue)}
+.badge.purple{background:var(--purplepale);color:var(--purple)}
+.badge.navy{background:rgba(28,58,110,.1);color:var(--navy)}
+.btn-icon{background:none;border:1px solid var(--border);border-radius:6px;padding:4px 8px;cursor:pointer;color:var(--text3);transition:all .15s;font-size:13px;font-family:inherit}
+.btn-icon:hover{background:var(--sky);color:var(--blue);border-color:var(--blue-l)}
+
+/* MODAL */
+#modal-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:200;align-items:center;justify-content:center}
+#modal-overlay.open{display:flex}
+.modal-box{background:var(--white);border-radius:16px;width:90%;max-width:600px;max-height:85vh;display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(0,0,0,.2)}
+.modal-head{padding:20px 24px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between}
+.modal-head h3{font-size:16px;font-weight:700;color:var(--text)}
+.modal-close{background:none;border:none;cursor:pointer;color:var(--text3);font-size:22px;line-height:1;padding:2px;font-family:inherit}
+.modal-close:hover{color:var(--text)}
+.modal-body{padding:24px;overflow-y:auto;flex:1}
+.modal-footer{padding:16px 24px;border-top:1px solid var(--border);display:flex;gap:10px;justify-content:flex-end}
+.btn-primary{padding:8px 18px;background:var(--navy);color:#fff;border:none;border-radius:8px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:opacity .2s}
+.btn-primary:hover{opacity:.85}
+.btn-secondary{padding:8px 18px;background:var(--white);color:var(--text2);border:1px solid var(--border);border-radius:8px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;transition:background .15s}
+.btn-secondary:hover{background:var(--bg)}
+
+/* TOAST */
+#toast-container{position:fixed;bottom:24px;right:24px;z-index:300;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{display:flex;align-items:center;gap:10px;padding:12px 16px;border-radius:10px;box-shadow:0 4px 20px rgba(0,0,0,.15);font-size:13px;font-weight:600;min-width:240px;animation:slideUp .3s ease;pointer-events:auto}
+.toast.success{background:var(--green);color:#fff}
+.toast.warning{background:var(--amber);color:#fff}
+.toast.error{background:var(--red);color:#fff}
+.toast.info{background:var(--blue);color:#fff}
+@keyframes slideUp{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+
+/* HEATMAP */
+.heatmap-wrap{overflow-x:auto;padding-bottom:4px}
+.heatmap-table{border-collapse:collapse;font-size:12px;white-space:nowrap}
+.heatmap-table th{padding:6px 12px;background:var(--bg);color:var(--text3);font-size:10px;font-weight:700;text-transform:uppercase;border:1px solid var(--border)}
+.heatmap-table td{padding:7px 12px;border:1px solid var(--border);text-align:center;font-weight:600;min-width:75px}
+.heatmap-table .row-label{text-align:left;background:var(--bg);font-weight:600;color:var(--text2);min-width:100px}
+
+/* DETAIL GRID */
+.detail-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:20px}
+.detail-item{background:var(--bg);border-radius:8px;padding:12px 14px}
+.detail-item .dl{font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;margin-bottom:4px}
+.detail-item .dv{font-size:13px;font-weight:600;color:var(--text)}
+.history-item{padding:12px;border-left:3px solid var(--blue-l);background:var(--sky);border-radius:0 8px 8px 0;margin-bottom:8px}
+.history-item .hdate{font-size:11px;color:var(--text3);margin-bottom:3px}
+.history-item .hdesc{font-size:13px;color:var(--text2)}
+
+/* PROGRESS BAR */
+.progress-bar{height:6px;background:var(--border);border-radius:3px;overflow:hidden;margin-top:6px}
+.progress-fill{height:100%;border-radius:3px}
+
+/* SIDEBAR OVERLAY */
+#sidebar-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:99}
+
+/* MOBILE NAV */
+#mobile-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:var(--white);border-top:1px solid var(--border);z-index:100}
+.mobile-nav-items{display:flex;justify-content:space-around}
+.mobile-nav-item{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 10px;color:var(--text3);cursor:pointer;font-size:10px;font-weight:600;transition:color .15s;background:none;border:none;font-family:inherit}
+.mobile-nav-item i{font-size:22px}
+.mobile-nav-item.active{color:var(--blue)}
+
+/* HISTORY LABEL */
+.history-label{font-size:12px;font-weight:700;color:var(--text3);text-transform:uppercase;letter-spacing:.5px;margin-bottom:10px}
+
+/* RESPONSIVE */
+@media(max-width:1024px){
+  .kpi-grid{grid-template-columns:repeat(2,1fr)}
+  .charts-grid{grid-template-columns:1fr}
+  #sidebar{transform:translateX(calc(-1 * var(--sw)))}
+  #sidebar.open{transform:translateX(0)}
+  #topbar{left:0}
+  #main{margin-left:0}
+  .hamburger{display:flex}
+  #sidebar-overlay.open{display:block}
+}
+@media(max-width:768px){
+  .kpi-grid{grid-template-columns:1fr}
+  .page{padding:16px 16px 80px}
+  #topbar{padding:0 16px;gap:10px}
+  .topbar-title{font-size:14px}
+  #mobile-nav{display:block}
+  .detail-grid{grid-template-columns:1fr}
+  .filters-bar{gap:10px;padding:12px 14px}
+  .kpi-card .kpi-value{font-size:22px}
+}
+@media(max-width:480px){
+  .login-card{padding:28px 20px;border-radius:16px}
+}
+</style>
+</head>
+<body>
+
+<!-- ═══════════ LOGIN ═══════════ -->
+<div id="login-screen">
+  <div class="login-card">
+    <div class="login-brand">
+      <div class="brand-badge"><i class="ti ti-school"></i><span class="brand-name">SMM</span></div>
+      <h2>Santa Maria Minas</h2>
+      <p>Sistema de Dashboards Integrados</p>
+    </div>
+    <div class="form-group">
+      <label for="login-email">E-mail</label>
+      <input type="email" id="login-email" placeholder="seu@email.com" autocomplete="username">
+    </div>
+    <div class="form-group">
+      <label for="login-senha">Senha</label>
+      <input type="password" id="login-senha" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <button class="btn-login" onclick="doLogin()"><i class="ti ti-login" style="margin-right:6px"></i>Entrar</button>
+    <div class="quick-access">
+      <h3>⚡ Acesso Rápido — Perfis Demo</h3>
+      <div class="quick-user" onclick="quickLogin('coordenadora@smm.edu.br','coord123')">
+        <div class="quick-avatar" style="background:#16A34A">AP</div>
+        <div class="quick-info"><div class="name">Ana Paula Rocha</div><div class="role">Coordenadora · Betim</div></div>
+      </div>
+      <div class="quick-user" onclick="quickLogin('diretor@smm.edu.br','dir123')">
+        <div class="quick-avatar" style="background:#7C3AED">CM</div>
+        <div class="quick-info"><div class="name">Carlos Mendes</div><div class="role">Diretor de Unidade · Contagem</div></div>
+      </div>
+      <div class="quick-user" onclick="quickLogin('geral@smm.edu.br','geral123')">
+        <div class="quick-avatar" style="background:#2558A8">FL</div>
+        <div class="quick-info"><div class="name">Fernanda Lima</div><div class="role">Diretoria Geral · Rede SMM</div></div>
+      </div>
+      <div class="quick-user" onclick="quickLogin('professor@smm.edu.br','prof123')">
+        <div class="quick-avatar" style="background:#D97706">RS</div>
+        <div class="quick-info"><div class="name">Roberto Sousa</div><div class="role">Professor · Vespasiano</div></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════ APP ═══════════ -->
+<div id="app">
+  <div id="sidebar-overlay" onclick="closeSidebar()"></div>
+
+  <!-- SIDEBAR -->
+  <nav id="sidebar" aria-label="Navegação principal">
+    <div class="sidebar-header">
+      <div class="sidebar-brand">
+        <i class="ti ti-school"></i>
+        <div class="sidebar-brand-text">
+          <div class="t1">SMM</div>
+          <div class="t2">Santa Maria Minas</div>
+        </div>
+      </div>
+    </div>
+    <div class="sidebar-user">
+      <div class="uname" id="sb-name">—</div>
+      <div class="urole" id="sb-role">—</div>
+      <div class="uunit" id="sb-unit">—</div>
+    </div>
+    <div class="sidebar-nav">
+      <div class="nav-section">Dashboards</div>
+      <div class="nav-item active" data-page="home" onclick="navigateTo('home')">
+        <i class="ti ti-chart-bar"></i>Visão Geral
+      </div>
+      <div class="nav-item" data-page="captacao" onclick="navigateTo('captacao')">
+        <i class="ti ti-users"></i>Captação &amp; Matrículas
+      </div>
+      <div class="nav-item" data-page="ocorrencias" onclick="navigateTo('ocorrencias')">
+        <i class="ti ti-alert-triangle"></i>Ocorrências
+      </div>
+      <div class="nav-item" data-page="deveres" onclick="navigateTo('deveres')">
+        <i class="ti ti-book"></i>Deveres de Casa
+      </div>
+      <div class="nav-item" data-page="desempenho" onclick="navigateTo('desempenho')">
+        <i class="ti ti-award"></i>Desempenho Acadêmico
+      </div>
+      <div class="nav-section">Admin</div>
+      <div class="nav-item" id="nav-config" style="display:none" data-page="config" onclick="navigateTo('config')">
+        <i class="ti ti-settings"></i>Configurações
+      </div>
+    </div>
+    <div class="sidebar-footer">
+      <button class="btn-logout" onclick="doLogout()" aria-label="Sair do sistema">
+        <i class="ti ti-logout"></i>Sair
+      </button>
+    </div>
+  </nav>
+
+  <!-- TOPBAR -->
+  <header id="topbar">
+    <button class="hamburger" onclick="toggleSidebar()" aria-label="Abrir menu de navegação">
+      <i class="ti ti-menu-2"></i>
+    </button>
+    <div class="topbar-title" id="topbar-title">Visão Geral</div>
+    <div class="topbar-right">
+      <select class="period-select" id="period-select" onchange="onPeriodChange(this.value)" aria-label="Filtro de período global">
+        <option value="1m">Este mês</option>
+        <option value="3m">Últimos 3 meses</option>
+        <option value="6m" selected>Últimos 6 meses</option>
+      </select>
+      <span class="role-badge" id="role-badge"></span>
+      <div class="topbar-avatar" id="topbar-avatar" title="Usuário logado"></div>
+    </div>
+  </header>
+
+  <!-- MAIN CONTENT -->
+  <main id="main">
+    <div class="page active" id="page-home"></div>
+    <div class="page" id="page-captacao"></div>
+    <div class="page" id="page-ocorrencias"></div>
+    <div class="page" id="page-deveres"></div>
+    <div class="page" id="page-desempenho"></div>
+    <div class="page" id="page-config">
+      <div class="page-header"><h1>Configurações</h1><p>Administração do sistema — apenas Diretoria Geral</p></div>
+      <div class="chart-card"><p style="padding:20px;color:var(--text3)">Área de configurações em desenvolvimento. Disponível apenas para o perfil Diretoria Geral.</p></div>
+    </div>
+  </main>
+
+  <!-- MOBILE BOTTOM NAV -->
+  <nav id="mobile-nav" aria-label="Navegação rápida mobile">
+    <div class="mobile-nav-items">
+      <button class="mobile-nav-item active" onclick="navigateTo('home')" aria-label="Visão Geral"><i class="ti ti-chart-bar"></i>Geral</button>
+      <button class="mobile-nav-item" onclick="navigateTo('captacao')" aria-label="Captação"><i class="ti ti-users"></i>Captação</button>
+      <button class="mobile-nav-item" onclick="navigateTo('ocorrencias')" aria-label="Ocorrências"><i class="ti ti-alert-triangle"></i>Ocorr.</button>
+      <button class="mobile-nav-item" onclick="navigateTo('deveres')" aria-label="Deveres de Casa"><i class="ti ti-book"></i>Deveres</button>
+      <button class="mobile-nav-item" onclick="navigateTo('desempenho')" aria-label="Desempenho"><i class="ti ti-award"></i>Desemp.</button>
+    </div>
+  </nav>
+</div>
+
+<!-- MODAL -->
+<div id="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+  <div class="modal-box">
+    <div class="modal-head">
+      <h3 id="modal-title"></h3>
+      <button class="modal-close" onclick="closeModal()" aria-label="Fechar modal"><i class="ti ti-x"></i></button>
+    </div>
+    <div class="modal-body" id="modal-body"></div>
+    <div class="modal-footer" id="modal-footer"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div id="toast-container" aria-live="polite"></div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// GLOBAL STATE
+// ═══════════════════════════════════════════════════
+const S = {
+  user: null,
+  page: 'home',
+  periodoFiltro: '6m',
+  filters: {
+    captacao:   { unidade:'Todas', segmento:'Todos', turno:'Todos', mes:'Todos' },
+    ocorrencias:{ unidade:'Todas', tipo:'Todos', status:'Todos', disciplina:'Todos', mes:'Todos' },
+    deveres:    { unidade:'Todas', serie:'Todas', disciplina:'Todos', mes:'Todos' },
+    desempenho: { unidade:'Todas', serie:'Todas', turma:'Todas', disciplina:'Todos', bimestre:'Todos', situacao:'Todos' }
+  }
+};
+const CHARTS = {};
+
+// ═══════════════════════════════════════════════════
+// AUTH USERS
+// ═══════════════════════════════════════════════════
+const USERS = [
+  { name:'Ana Paula Rocha', email:'coordenadora@smm.edu.br', senha:'coord123', role:'coordenador',  unit:'Betim' },
+  { name:'Carlos Mendes',   email:'diretor@smm.edu.br',      senha:'dir123',   role:'diretor',       unit:'Contagem' },
+  { name:'Fernanda Lima',   email:'geral@smm.edu.br',        senha:'geral123', role:'diretor_geral', unit:'Rede SMM' },
+  { name:'Roberto Sousa',   email:'professor@smm.edu.br',    senha:'prof123',  role:'professor',     unit:'Vespasiano' },
+];
+const ROLE_LABELS = { diretor_geral:'Diretoria Geral', diretor:'Diretor', coordenador:'Coordenador', professor:'Professor' };
+
+// ═══════════════════════════════════════════════════
+// DATA CONSTANTS
+// ═══════════════════════════════════════════════════
+const UNIDADES       = ['Betim','Contagem','Vespasiano','Santa Luzia','Ribeirão das Neves'];
+const SERIES_FUND    = ['6º Ano','7º Ano','8º Ano','9º Ano'];
+const SERIES_MED     = ['1ª Série','2ª Série','3ª Série'];
+const SERIES_ALL     = [...SERIES_FUND, ...SERIES_MED];
+const TURNOS         = ['Manhã','Tarde'];
+const LETRAS         = ['A','B','C'];
+const DISCIPLINAS    = ['Matemática','Português','História','Geografia','Ciências','Inglês','Educação Física','Arte','Filosofia','Sociologia'];
+const MESES          = ['Jan','Fev','Mar','Abr','Mai'];
+const TIPOS_OC       = ['Disciplinar','Agressão Verbal','Bullying','Agressão Física','Descumprimento de Regras','Uso de Celular','Ausência Injustificada'];
+const STATUS_OC      = ['Aberta','Em Andamento','Resolvida','Escalada'];
+const MOTIVOS_CANCEL = ['Transferência','Financeiro','Mudança de cidade','Insatisfação','Outros'];
+const PROFS_LIST     = ['Prof. Marcos Alves','Profa. Silvia Torres','Prof. João Batista','Profa. Claudia Ramos','Prof. Ricardo Nunes','Profa. Lúcia Ferreira','Prof. André Costa','Profa. Fernanda Dias','Prof. Roberto Lima','Profa. Carla Souza'];
+
+// ── Seeded RNG ──
+function makeRng(seed) {
+  let s = seed;
+  return () => { s = (s * 16807 + 0) % 2147483647; return (s - 1) / 2147483646; };
+}
+const rnd = makeRng(12345);
+const ri = (a, b) => Math.floor(rnd() * (b - a + 1)) + a;
+const pick = arr => arr[ri(0, arr.length - 1)];
+
+// ── Names ──
+const PNOMES = ['Lucas','Gabriel','Pedro','Matheus','Rafael','Felipe','Bruno','Thiago','Gustavo','Henrique','Rodrigo','Leonardo','Eduardo','Victor','Arthur','Caio','Diego','Igor','Daniel','Murilo'];
+const PNOMES_F = ['Ana','Maria','Julia','Gabriela','Beatriz','Camila','Larissa','Mariana','Fernanda','Amanda','Leticia','Isabela','Natalia','Carolina','Patricia','Vitoria','Bruna','Priscila','Renata','Aline'];
+const SOBRENOMES = ['Silva','Santos','Oliveira','Souza','Lima','Ferreira','Costa','Rodrigues','Alves','Nascimento','Carvalho','Mendes','Ribeiro','Machado','Gomes','Martins','Pereira','Barbosa','Moura','Pinto'];
+function randNome() { return (rnd() < 0.5 ? pick(PNOMES) : pick(PNOMES_F)) + ' ' + pick(SOBRENOMES); }
+function normalish(mean, std) {
+  const u = rnd(), v = rnd();
+  const n = Math.sqrt(-2 * Math.log(u + 0.001)) * Math.cos(2 * Math.PI * v);
+  return Math.max(0, Math.min(10, +(mean + n * std).toFixed(1)));
+}
+
+// ════════════════════════════════════════════
+// CAPTAÇÃO DATA
+// ════════════════════════════════════════════
+const CAP_DATA = [];
+UNIDADES.forEach(unidade => {
+  SERIES_ALL.forEach(serie => {
+    const segmento = SERIES_FUND.includes(serie) ? 'Fundamental' : 'Médio';
+    TURNOS.forEach(turno => {
+      LETRAS.forEach(letra => {
+        const capacidade = ri(30, 38);
+        const base = ri(24, capacidade);
+        CAP_DATA.push({
+          unidade, serie, segmento, turno, letra,
+          turmaLabel: `${serie} ${letra}`,
+          capacidade,
+          alunosAtivos: base,
+          historico: MESES.map(mes => ({
+            mes,
+            novos: ri(1, 8),
+            cancelamentos: ri(0, 3),
+            motivo: pick(MOTIVOS_CANCEL)
+          }))
+        });
+      });
+    });
+  });
+});
+
+// ════════════════════════════════════════════
+// OCORRÊNCIAS DATA (~120)
+// ════════════════════════════════════════════
+const OC_DATA = [];
+for (let i = 1; i <= 120; i++) {
+  const unidade = pick(UNIDADES);
+  const serie   = pick(SERIES_ALL);
+  const turno   = pick(TURNOS);
+  const letra   = pick(LETRAS);
+  const mesIdx  = ri(0, 4);
+  const dia     = ri(1, 28);
+  const data    = `2025-${String(mesIdx+1).padStart(2,'0')}-${String(dia).padStart(2,'0')}`;
+  const status  = pick(STATUS_OC);
+  const historico = [{ data, desc: 'Ocorrência registrada pelo professor.' }];
+  if (rnd() > 0.4) historico.push({ data: `2025-${String(mesIdx+1).padStart(2,'0')}-${String(Math.min(dia+2,28)).padStart(2,'0')}`, desc: 'Responsável notificado via sistema.' });
+  if (rnd() > 0.6) historico.push({ data: `2025-${String(mesIdx+1).padStart(2,'0')}-${String(Math.min(dia+5,28)).padStart(2,'0')}`, desc: 'Reunião realizada com a família.' });
+  if (status === 'Resolvida') historico.push({ data: `2025-${String(mesIdx+1).padStart(2,'0')}-${String(Math.min(dia+7,28)).padStart(2,'0')}`, desc: 'Ocorrência encerrada. Situação resolvida.' });
+  OC_DATA.push({
+    id: String(i).padStart(4,'0'),
+    unidade, serie, turno,
+    turma: `${serie} ${letra}`,
+    tipo: pick(TIPOS_OC),
+    status,
+    aluno: randNome(),
+    professor: pick(PROFS_LIST),
+    disciplina: pick(DISCIPLINAS),
+    descricao: pick([
+      'Aluno recusou-se a entregar atividade avaliativa.',
+      'Discussão acalorada com colega durante a aula.',
+      'Uso indevido de celular durante explicação.',
+      'Falta injustificada por 3 dias consecutivos.',
+      'Comportamento agressivo no intervalo.',
+      'Dano ao patrimônio da escola.',
+      'Desrespeito ao professor durante aula expositiva.',
+      'Perturbação da ordem durante prova.',
+    ]),
+    data, mesIdx, historico
+  });
+}
+
+// ════════════════════════════════════════════
+// DEVERES DATA (~250)
+// ════════════════════════════════════════════
+const DEV_DATA = [];
+// Build turmas list
+const TURMAS_FULL = [];
+UNIDADES.forEach(u => {
+  SERIES_ALL.slice(0, 5).forEach(s => { // 5 series per unit
+    TURNOS.forEach(t => {
+      LETRAS.forEach(l => {
+        TURMAS_FULL.push({ unidade:u, serie:s, turno:t, letra:l,
+          turmaLabel:`${s} ${l}`, professor:pick(PROFS_LIST) });
+      });
+    });
+  });
+});
+for (let i = 0; i < 250; i++) {
+  const t   = pick(TURMAS_FULL);
+  const mesIdx = ri(0, 4);
+  const semana = ri(1, 4);
+  const total  = ri(24, 36);
+  const pctVal = 0.52 + rnd() * 0.44; // 52–96%
+  const fizeram = Math.round(total * pctVal);
+  DEV_DATA.push({
+    ...t,
+    disciplina: pick(DISCIPLINAS),
+    mes: MESES[mesIdx], mesIdx, semana,
+    data: `2025-${String(mesIdx+1).padStart(2,'0')}-${String(semana*7-4).padStart(2,'0')}`,
+    totalAlunos: total,
+    alunosFizeram: fizeram,
+    alunosNaoFizeram: total - fizeram,
+    pct: +(fizeram / total * 100).toFixed(1)
+  });
+}
+
+// ════════════════════════════════════════════
+// DESEMPENHO DATA (~400 alunos × 3 bim × 6 disc)
+// ════════════════════════════════════════════
+const ALUNOS_BASE = [];
+for (let i = 0; i < 400; i++) {
+  const u = UNIDADES[i % UNIDADES.length];
+  const s = SERIES_ALL[i % SERIES_ALL.length];
+  const t = TURNOS[i % TURNOS.length];
+  const l = LETRAS[i % LETRAS.length];
+  ALUNOS_BASE.push({ nome:randNome(), unidade:u, serie:s, turno:t, letra:l,
+    turmaLabel:`${s} ${l}`, professor:pick(PROFS_LIST) });
+}
+const DESEM_DATA = [];
+ALUNOS_BASE.forEach(a => {
+  [1,2,3].forEach(bim => {
+    DISCIPLINAS.slice(0, 6).forEach(disc => {
+      const nota = normalish(6.5, 1.9);
+      const situacao = nota >= 6 ? 'Aprovado' : nota >= 4 ? 'Em Recuperação' : 'Reprovado';
+      DESEM_DATA.push({ ...a, bimestre:bim, disciplina:disc, nota, situacao });
+    });
+  });
+});
+
+// ═══════════════════════════════════════════════════
+// AUTH LOGIC
+// ═══════════════════════════════════════════════════
+function doLogin() {
+  const email = document.getElementById('login-email').value.trim();
+  const senha = document.getElementById('login-senha').value;
+  const user  = USERS.find(u => u.email === email && u.senha === senha);
+  if (!user) { toast('E-mail ou senha inválidos. Tente novamente.', 'error'); return; }
+  loginUser(user);
+}
+function quickLogin(email, senha) {
+  document.getElementById('login-email').value = email;
+  document.getElementById('login-senha').value = senha;
+  const user = USERS.find(u => u.email === email && u.senha === senha);
+  if (user) loginUser(user);
+}
+function loginUser(user) {
+  S.user = user;
+  resetFiltersForUser();
+  document.getElementById('login-screen').style.display = 'none';
+  document.getElementById('app').classList.add('visible');
+  document.getElementById('sb-name').textContent  = user.name;
+  document.getElementById('sb-role').textContent  = ROLE_LABELS[user.role] || user.role;
+  document.getElementById('sb-unit').textContent  = user.unit;
+  const rb = document.getElementById('role-badge');
+  rb.textContent  = ROLE_LABELS[user.role];
+  rb.className    = 'role-badge ' + user.role;
+  document.getElementById('topbar-avatar').textContent = user.name.split(' ').map(x=>x[0]).slice(0,2).join('');
+  document.getElementById('nav-config').style.display = user.role === 'diretor_geral' ? 'flex' : 'none';
+  navigateTo('home');
+  toast(`Bem-vindo(a), ${user.name.split(' ')[0]}!`, 'success');
+}
+function doLogout() {
+  S.user = null; S.page = 'home';
+  destroyAllCharts();
+  document.getElementById('app').classList.remove('visible');
+  document.getElementById('login-screen').style.display = 'flex';
+  document.getElementById('login-email').value = '';
+  document.getElementById('login-senha').value = '';
+}
+function resetFiltersForUser() {
+  const isG = S.user && S.user.role === 'diretor_geral';
+  ['captacao','ocorrencias','deveres','desempenho'].forEach(pg => {
+    S.filters[pg].unidade = isG ? 'Todas' : S.user.unit;
+  });
+}
+function isGeral() { return S.user && S.user.role === 'diretor_geral'; }
+function filterByUnit(arr) {
+  if (isGeral()) return arr;
+  return arr.filter(x => x.unidade === S.user.unit);
+}
+
+// ═══════════════════════════════════════════════════
+// NAVIGATION
+// ═══════════════════════════════════════════════════
+const PAGE_TITLES = { home:'Visão Geral', captacao:'Captação & Matrículas', ocorrencias:'Ocorrências', deveres:'Deveres de Casa', desempenho:'Desempenho Acadêmico', config:'Configurações' };
+
+function navigateTo(page) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.querySelectorAll('.mobile-nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  document.querySelector(`.nav-item[data-page="${page}"]`)?.classList.add('active');
+  // Mobile nav highlight
+  const mobileItems = document.querySelectorAll('.mobile-nav-item');
+  const mobilePages = ['home','captacao','ocorrencias','deveres','desempenho'];
+  const idx = mobilePages.indexOf(page);
+  if (idx >= 0 && mobileItems[idx]) mobileItems[idx].classList.add('active');
+  document.getElementById('topbar-title').textContent = PAGE_TITLES[page] || page;
+  S.page = page;
+  closeSidebar();
+  requestAnimationFrame(() => renderPage(page));
+}
+function renderPage(page) {
+  destroyAllCharts();
+  const fn = { home:renderHome, captacao:renderCaptacao, ocorrencias:renderOcorrencias, deveres:renderDeveres, desempenho:renderDesempenho }[page];
+  if (fn) fn();
+}
+function destroyAllCharts() {
+  Object.keys(CHARTS).forEach(k => { if (CHARTS[k]) { CHARTS[k].destroy(); delete CHARTS[k]; } });
+}
+
+// ═══════════════════════════════════════════════════
+// SIDEBAR TOGGLE
+// ═══════════════════════════════════════════════════
+function toggleSidebar() {
+  document.getElementById('sidebar').classList.toggle('open');
+  document.getElementById('sidebar-overlay').classList.toggle('open');
+}
+function closeSidebar() {
+  document.getElementById('sidebar').classList.remove('open');
+  document.getElementById('sidebar-overlay').classList.remove('open');
+}
+function onPeriodChange(v) { S.periodoFiltro = v; renderPage(S.page); }
+
+// ═══════════════════════════════════════════════════
+// TOAST & MODAL
+// ═══════════════════════════════════════════════════
+function toast(msg, type = 'success') {
+  const c = document.getElementById('toast-container');
+  const t = document.createElement('div');
+  t.className = `toast ${type}`;
+  const icons = { success:'check', error:'alert-circle', warning:'alert-triangle', info:'info-circle' };
+  t.innerHTML = `<i class="ti ti-${icons[type]||'info-circle'}"></i>${msg}`;
+  c.appendChild(t);
+  setTimeout(() => { t.style.opacity='0'; t.style.transition='.3s'; setTimeout(()=>t.remove(),350); }, 3000);
+}
+function openModal(title, bodyHTML, footerHTML) {
+  document.getElementById('modal-title').textContent = title;
+  document.getElementById('modal-body').innerHTML   = bodyHTML;
+  document.getElementById('modal-footer').innerHTML = footerHTML || '<button class="btn-secondary" onclick="closeModal()">Fechar</button>';
+  document.getElementById('modal-overlay').classList.add('open');
+}
+function closeModal() { document.getElementById('modal-overlay').classList.remove('open'); }
+
+// ═══════════════════════════════════════════════════
+// CHART HELPERS
+// ═══════════════════════════════════════════════════
+const PAL = ['#2558A8','#16A34A','#D97706','#DC2626','#7C3AED','#4A90D9','#059669','#F59E0B','#0891B2','#BE185D'];
+const GRID = { color:'rgba(226,232,240,.7)', drawBorder:false };
+Chart.defaults.font = { family:"'Plus Jakarta Sans',sans-serif", size:12 };
+Chart.defaults.color = '#8896B0';
+
+function mkChart(id, cfg) {
+  const el = document.getElementById(id);
+  if (!el) return null;
+  if (CHARTS[id]) { CHARTS[id].destroy(); }
+  CHARTS[id] = new Chart(el, cfg);
+  return CHARTS[id];
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PAGE 1 — VISÃO GERAL
+// ═══════════════════════════════════════════════════════════════
+function renderHome() {
+  const el = document.getElementById('page-home');
+  const capD = filterByUnit(CAP_DATA);
+  const ocD  = filterByUnit(OC_DATA);
+  const devD = filterByUnit(DEV_DATA);
+
+  const totalAlunos = capD.reduce((s,r) => s + r.alunosAtivos, 0);
+  const novosM      = capD.reduce((s,r) => s + (r.historico[4]?.novos || 0), 0);
+  const metaCap     = Math.round(totalAlunos * 0.03);
+  const pctCap      = metaCap > 0 ? Math.round(novosM / metaCap * 100) : 0;
+  const abertas     = ocD.filter(o => o.status === 'Aberta' || o.status === 'Em Andamento').length;
+  const avgDev      = devD.length ? +(devD.reduce((s,d) => s+d.pct, 0) / devD.length).toFixed(1) : 0;
+
+  el.innerHTML = `
+  <div class="page-header">
+    <h1>Visão Geral</h1>
+    <p>${isGeral() ? 'Consolidado de toda a Rede SMM' : 'Unidade ' + S.user.unit} · Maio 2025</p>
+  </div>
+  <div class="kpi-grid">
+    <div class="kpi-card">
+      <div class="kpi-icon blue"><i class="ti ti-users"></i></div>
+      <div class="kpi-label">Total de Alunos Ativos</div>
+      <div class="kpi-value">${totalAlunos.toLocaleString('pt-BR')}</div>
+      <div class="kpi-sub"><span class="trend up"><i class="ti ti-trending-up"></i>+2.3%</span> vs mês anterior</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon green"><i class="ti ti-user-plus"></i></div>
+      <div class="kpi-label">Taxa de Captação</div>
+      <div class="kpi-value">${pctCap}%</div>
+      <div class="kpi-sub">${novosM} novos · meta ${metaCap}</div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon amber"><i class="ti ti-alert-triangle"></i></div>
+      <div class="kpi-label">Ocorrências Abertas</div>
+      <div class="kpi-value">${abertas}</div>
+      <div class="kpi-sub"><span class="trend ${abertas > 20 ? 'down' : 'up'}">${abertas > 20 ? '▲' : '▼'} vs anterior</span></div>
+    </div>
+    <div class="kpi-card">
+      <div class="kpi-icon purple"><i class="ti ti-book-2"></i></div>
+      <div class="kpi-label">Deveres em Dia</div>
+      <div class="kpi-value">${avgDev}%</div>
+      <div class="kpi-sub"><span class="trend ${avgDev >= 75 ? 'up' : 'down'}">${avgDev >= 75 ? '↑ Bom' : '↓ Atenção'}</span></div>
+    </div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-card">
+      <h3>${isGeral() ? 'Evolução de Matrículas por Unidade' : 'Evolução de Novas Matrículas'}</h3>
+      <div class="chart-sub">Jan–Mai 2025</div>
+      <div class="chart-wrap" style="height:220px"><canvas id="ch-h-mat"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Cumprimento de Deveres por Unidade</h3>
+      <div class="chart-sub">% médio de cumprimento</div>
+      <div class="chart-wrap" style="height:220px"><canvas id="ch-h-dev"></canvas></div>
+    </div>
+  </div>
+  <div class="charts-grid">
+    <div class="chart-card">
+      <h3>Tipos de Ocorrência</h3>
+      <div class="chart-sub">Distribuição do período</div>
+      <div class="chart-wrap" style="height:230px;max-width:320px;margin:0 auto"><canvas id="ch-h-oc"></canvas></div>
+    </div>
+    <div class="chart-card">
+      <h3>Captação vs Cancelamentos</h3>
+      <div class="chart-sub">Jan–Mai 2025</div>
+      <div class="chart-wrap" style="height:230px"><canvas id="ch-h-cap"></canvas></div>
+    </div>
+  </div>`;
+
+  setTimeout(() => {
+    // Matrículas
+    const unidsVis = isGeral() ? UNIDADES : [S.user.unit];
+    mkChart('ch-h-mat', { type:'line', data:{
+      labels: MESES,
+      datasets: unidsVis.map((u,i) => ({
+        label: u,
+        data: MESES.map((m,mi) => capD.filter(r=>r.unidade===u).reduce((s,r)=>s+(r.historico[mi]?.novos||0),0)),
+        borderColor: PAL[i], backgroundColor:'transparent', tension:.4, pointRadius:4, pointBackgroundColor:PAL[i]
+      }))
+    }, options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ position:'bottom', labels:{ boxWidth:10, font:{size:11} } } },
+      scales:{ x:{ grid:GRID }, y:{ grid:GRID, beginAtZero:true } }
+    }});
+
+    // Deveres por unidade
+    const devU = UNIDADES.map(u => {
+      const rows = DEV_DATA.filter(r=>r.unidade===u);
+      return rows.length ? +(rows.reduce((s,r)=>s+r.pct,0)/rows.length).toFixed(1) : 0;
+    });
+    mkChart('ch-h-dev', { type:'bar', data:{
+      labels: UNIDADES.map(u => u.length > 12 ? u.slice(0,11)+'…' : u),
+      datasets:[{ label:'% Cumprimento', data:devU, borderRadius:4,
+        backgroundColor: devU.map(v => v>=75?'rgba(22,163,74,.75)':v>=60?'rgba(217,119,6,.75)':'rgba(220,38,38,.75)') }]
+    }, options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:false } },
+      scales:{ x:{ grid:GRID, max:100 }, y:{ grid:{ display:false } } }
+    }});
+
+    // Ocorrências donut
+    const ocCounts = TIPOS_OC.map(t => ocD.filter(o=>o.tipo===t).length);
+    mkChart('ch-h-oc', { type:'doughnut', data:{
+      labels: TIPOS_OC,
+      datasets:[{ data:ocCounts, backgroundColor:PAL, borderWidth:2, borderColor:'#fff' }]
+    }, options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ position:'bottom', labels:{ boxWidth:9, font:{size:10}, padding:6 } } }
+    }});
+
+    // Cap vs Cancel
+    mkChart('ch-h-cap', { type:'bar', data:{
+      labels: MESES,
+      datasets:[
+        { label:'Captação',      data: MESES.map((_,i)=>capD.reduce((s,r)=>s+(r.historico[i]?.novos||0),0)),          backgroundColor:'rgba(37,88,168,.8)',  borderRadius:4 },
+        { label:'Cancelamentos', data: MESES.map((_,i)=>capD.reduce((s,r)=>s+(r.historico[i]?.cancelamentos||0),0)),  backgroundColor:'rgba(220,38,38,.7)', borderRadius:4 }
+      ]
+    }, options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ position:'bottom', labels:{ boxWidth:10 } } },
+      scales:{ x:{ grid:{ display:false } }, y:{ grid:GRID, beginAtZero:true } }
+    }});
+  }, 50);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PAGE 2 — CAPTAÇÃO & MATRÍCULAS
+// ═══════════════════════════════════════════════════════════════
+function renderCaptacao() {
+  const el = document.getElementById('page-captacao');
+  const f  = S.filters.captacao;
+
+  let data = filterByUnit(CAP_DATA);
+  if (f.unidade !== 'Todas' && isGeral()) data = data.filter(r => r.unidade === f.unidade);
+  if (f.segmento !== 'Todos') data = data.filter(r => r.segmento === f.segmento);
+  if (f.turno !== 'Todos')    data = data.filter(r => r.turno === f.turno);
+
+  const mesIdx = f.mes !== 'Todos' ? MESES.indexOf(f.mes) : 4; // default Mai
+  const totalAtivos = data.reduce((s,r) => s + r.alunosAtivos, 0);
+  const novosM  = data.reduce((s,r) => s + (r.historico[mesIdx]?.novos || 0), 0);
+  const canM    = data.reduce((s,r) => s + (r.historico[mesIdx]?.cancelamentos || 0), 0);
+  const saldo   = novosM - canM;
+
+  el.innerHTML = `
+  <div class="page-header"><h1>Captação &amp; Matrículas</h1><p>Análise de matrículas, captação e cancelamentos</p></div>
+  <div class="kpi-grid">
+    <div class="kpi-card"><div class="kpi-icon blue"><i class="ti ti-users"></i></div><div class="kpi-label">Total Alunos Ativos</div><div class="kpi-value">${totalAtivos.toLocaleString('pt-BR')}</div><div class="kpi-sub">Matrículas vigentes</div></div>
+    <div class="kpi-card"><div class="kpi-icon green"><i class="ti ti-user-plus"></i></div><div class="kpi-label">Novos no Mês</div><div class="kpi-value">${novosM}</div><div class="kpi-sub">${MESES[mesIdx]} 2025</div></div>
+    <div class="kpi-card"><div class="kpi-icon red"><i class="ti ti-user-minus"></i></div><div class="kpi-label">Cancelamentos</div><div class="kpi-value">${canM}</div><div class="kpi-sub">${MESES[mesIdx]} 2025</div></div>
+    <div class="kpi-card"><div class="kpi-icon ${saldo>=0?'green':'red'}"><i class="ti ti-trending-${saldo>=0?'up':'down'}"></i></div><div class="kpi-label">Saldo</div><div class="kpi-value" style="color:var(--${saldo>=0?'green':'red'})">${saldo>=0?'+':''}${saldo}</div><div class="kpi-sub">Novos − Cancelamentos</div></div>
+  </div>
+
+  <div class="filters-bar">
+    ${isGeral()?`<div class="filter-group"><span class="filter-label">Unidade</span><select class="filter-select" onchange="setCaptF('unidade',this.value)" aria-label="Filtrar por unidade"><option value="Todas">Todas</option>${UNIDADES.map(u=>`<option ${f.unidade===u?'selected':''}>${u}</option>`).join('')}</select></div>`:''}
+    <div class="filter-group"><span class="filter-label">Segmento</span>${['Todos','Fundamental','Médio'].map(v=>`<span class="pill ${f.segmento===v?'active':''}" onclick="setCaptF('segmento','${v}')" role="button">${v}</span>`).join('')}</div>
+    <div class="filter-group"><span class="filter-label">Turno</span>${['Todos','Manhã','Tarde'].map(v=>`<span class="pill ${f.turno===v?'active':''}" onclick="setCaptF('turno','${v}')" role="button">${v}</span>`).join('')}</div>
+    <div class="filter-group"><span class="filter-label">Mês</span><select class="filter-select" onchange="setCaptF('mes',this.value)" aria-label="Filtrar por mês"><option>Todos</option>${MESES.map(m=>`<option ${f.mes===m?'selected':''}>${m}</option>`).join('')}</select></div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-card"><h3>Captação vs Cancelamentos por Mês</h3><div class="chart-sub">Jan–Mai 2025</div><div class="chart-wrap" style="height:230px"><canvas id="ch-c-mensal"></canvas></div></div>
+    <div class="chart-card"><h3>Motivos de Cancelamento</h3><div class="chart-sub">Distribuição do período</div><div class="chart-wrap" style="height:230px;max-width:280px;margin:0 auto"><canvas id="ch-c-motivos"></canvas></div></div>
+  </div>
+  <div class="charts-grid">
+    <div class="chart-card"><h3>Alunos por Série e Turno</h3><div class="chart-sub">Distribuição atual (empilhado)</div><div class="chart-wrap" style="height:230px"><canvas id="ch-c-serie"></canvas></div></div>
+    <div class="chart-card"><h3>Top Turmas — Alunos Ativos</h3><div class="chart-sub">Ordenado decrescente</div><div class="chart-wrap" style="height:230px"><canvas id="ch-c-turmas"></canvas></div></div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-header"><h3>Detalhe por Turma</h3><span>${data.length} turmas</span></div>
+    <div class="tbl-wrap">
+      <table role="table" aria-label="Tabela de captação por turma">
+        <thead><tr><th>Turma</th><th>Série</th><th>Turno</th><th>Alunos Ativos</th><th>Novos (mês)</th><th>Cancelamentos</th><th>Saldo</th><th>Ocupação</th></tr></thead>
+        <tbody>
+          ${data.sort((a,b)=>b.alunosAtivos-a.alunosAtivos).slice(0,50).map(r=>{
+            const mi = f.mes!=='Todos'?MESES.indexOf(f.mes):4;
+            const nov = r.historico[mi]?.novos||0;
+            const can = r.historico[mi]?.cancelamentos||0;
+            const sal = nov-can;
+            const ocp = Math.round(r.alunosAtivos/r.capacidade*100);
+            return `<tr>
+              <td><strong>${r.turmaLabel}</strong></td>
+              <td>${r.serie}</td><td>${r.turno}</td>
+              <td>${r.alunosAtivos}</td>
+              <td><span class="badge green">+${nov}</span></td>
+              <td><span class="badge red">-${can}</span></td>
+              <td><span class="badge ${sal>=0?'green':'red'}">${sal>=0?'+':''}${sal}</span></td>
+              <td><div style="font-size:12px;font-weight:700;color:${ocp>=85?'var(--green)':ocp>=65?'var(--amber)':'var(--red)'}">${ocp}%</div>
+                <div class="progress-bar"><div class="progress-fill" style="width:${ocp}%;background:${ocp>=85?'var(--green)':ocp>=65?'var(--amber)':'var(--red)'}"></div></div></td>
+            </tr>`;
+          }).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+
+  setTimeout(() => {
+    // Mensal
+    mkChart('ch-c-mensal', { type:'bar', data:{
+      labels: MESES,
+      datasets:[
+        { label:'Captação',      data:MESES.map((_,i)=>data.reduce((s,r)=>s+(r.historico[i]?.novos||0),0)),         backgroundColor:'rgba(37,88,168,.8)', borderRadius:4 },
+        { label:'Cancelamentos', data:MESES.map((_,i)=>data.reduce((s,r)=>s+(r.historico[i]?.cancelamentos||0),0)), backgroundColor:'rgba(220,38,38,.7)', borderRadius:4 }
+      ]
+    }, options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ position:'bottom', labels:{ boxWidth:10 } } },
+      scales:{ x:{ grid:{ display:false } }, y:{ grid:GRID, beginAtZero:true } }
+    }});
+
+    // Motivos
+    const motCounts = MOTIVOS_CANCEL.map(m => data.reduce((s,r)=>s+r.historico.filter(h=>h.motivo===m).length,0));
+    mkChart('ch-c-motivos', { type:'doughnut', data:{
+      labels: MOTIVOS_CANCEL,
+      datasets:[{ data:motCounts, backgroundColor:PAL, borderWidth:2, borderColor:'#fff' }]
+    }, options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ position:'bottom', labels:{ boxWidth:9, font:{size:10}, padding:6 } } }
+    }});
+
+    // Por série e turno (empilhado)
+    const seriesU = [...new Set(data.map(r=>r.serie))].sort((a,b)=>SERIES_ALL.indexOf(a)-SERIES_ALL.indexOf(b));
+    mkChart('ch-c-serie', { type:'bar', data:{
+      labels: seriesU,
+      datasets:[
+        { label:'Manhã', data:seriesU.map(s=>data.filter(r=>r.serie===s&&r.turno==='Manhã').reduce((a,r)=>a+r.alunosAtivos,0)), backgroundColor:'rgba(37,88,168,.8)', borderRadius:0, stack:'s' },
+        { label:'Tarde', data:seriesU.map(s=>data.filter(r=>r.serie===s&&r.turno==='Tarde').reduce((a,r)=>a+r.alunosAtivos,0)), backgroundColor:'rgba(74,144,217,.7)', borderRadius:0, stack:'s' }
+      ]
+    }, options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ position:'bottom', labels:{ boxWidth:10 } } },
+      scales:{ x:{ stacked:true, grid:{ display:false } }, y:{ stacked:true, grid:GRID } }
+    }});
+
+    // Top turmas
+    const top = data.sort((a,b)=>b.alunosAtivos-a.alunosAtivos).slice(0,10);
+    mkChart('ch-c-turmas', { type:'bar', data:{
+      labels: top.map(r=>r.turmaLabel),
+      datasets:[{ label:'Alunos', data:top.map(r=>r.alunosAtivos), backgroundColor:PAL[0], borderRadius:4 }]
+    }, options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:false } },
+      scales:{ x:{ grid:GRID }, y:{ grid:{ display:false } } }
+    }});
+  }, 50);
+}
+function setCaptF(k,v){ S.filters.captacao[k]=v; renderCaptacao(); }
+
+// ═══════════════════════════════════════════════════════════════
+// PAGE 3 — OCORRÊNCIAS
+// ═══════════════════════════════════════════════════════════════
+function tipoColor(t) { return {Disciplinar:'blue','Agressão Verbal':'amber',Bullying:'red','Agressão Física':'red','Descumprimento de Regras':'amber','Uso de Celular':'purple','Ausência Injustificada':'navy'}[t]||'blue'; }
+function statusColor(s) { return {Aberta:'red','Em Andamento':'amber',Resolvida:'green',Escalada:'purple'}[s]||'blue'; }
+
+function renderOcorrencias() {
+  const el = document.getElementById('page-ocorrencias');
+  const f  = S.filters.ocorrencias;
+
+  let data = filterByUnit(OC_DATA);
+  if (f.unidade !== 'Todas' && isGeral()) data = data.filter(r=>r.unidade===f.unidade);
+  if (f.tipo !== 'Todos')       data = data.filter(r=>r.tipo===f.tipo);
+  if (f.status !== 'Todos')     data = data.filter(r=>r.status===f.status);
+  if (f.disciplina !== 'Todos') data = data.filter(r=>r.disciplina===f.disciplina);
+  if (f.mes !== 'Todos')        data = data.filter(r=>MESES[r.mesIdx]===f.mes);
+
+  const total     = data.length;
+  const abertas   = data.filter(o=>o.status==='Aberta'||o.status==='Em Andamento').length;
+  const resolvidas= data.filter(o=>o.status==='Resolvida').length;
+  const txRes     = total ? Math.round(resolvidas/total*100) : 0;
+
+  el.innerHTML = `
+  <div class="page-header"><h1>Ocorrências</h1><p>Registro e acompanhamento de ocorrências escolares</p></div>
+  <div class="kpi-grid">
+    <div class="kpi-card"><div class="kpi-icon blue"><i class="ti ti-list"></i></div><div class="kpi-label">Total de Ocorrências</div><div class="kpi-value">${total}</div><div class="kpi-sub">Jan–Mai 2025</div></div>
+    <div class="kpi-card"><div class="kpi-icon amber"><i class="ti ti-clock"></i></div><div class="kpi-label">Abertas / Em Andamento</div><div class="kpi-value">${abertas}</div><div class="kpi-sub">Requerem atenção</div></div>
+    <div class="kpi-card"><div class="kpi-icon green"><i class="ti ti-check"></i></div><div class="kpi-label">Resolvidas</div><div class="kpi-value">${resolvidas}</div><div class="kpi-sub">Encerradas</div></div>
+    <div class="kpi-card"><div class="kpi-icon purple"><i class="ti ti-percent"></i></div><div class="kpi-label">Taxa de Resolução</div><div class="kpi-value">${txRes}%</div><div class="kpi-sub"><span class="trend ${txRes>=60?'up':'down'}">${txRes>=60?'↑ Meta atingida':'↓ Abaixo da meta'}</span></div></div>
+  </div>
+
+  <div class="filters-bar">
+    ${isGeral()?`<div class="filter-group"><span class="filter-label">Unidade</span><select class="filter-select" onchange="setOcF('unidade',this.value)"><option>Todas</option>${UNIDADES.map(u=>`<option ${f.unidade===u?'selected':''}>${u}</option>`).join('')}</select></div>`:''}
+    <div class="filter-group"><span class="filter-label">Tipo</span><select class="filter-select" onchange="setOcF('tipo',this.value)"><option>Todos</option>${TIPOS_OC.map(t=>`<option ${f.tipo===t?'selected':''}>${t}</option>`).join('')}</select></div>
+    <div class="filter-group"><span class="filter-label">Status</span><select class="filter-select" onchange="setOcF('status',this.value)"><option>Todos</option>${STATUS_OC.map(s=>`<option ${f.status===s?'selected':''}>${s}</option>`).join('')}</select></div>
+    <div class="filter-group"><span class="filter-label">Disciplina</span><select class="filter-select" onchange="setOcF('disciplina',this.value)"><option>Todos</option>${DISCIPLINAS.map(d=>`<option ${f.disciplina===d?'selected':''}>${d}</option>`).join('')}</select></div>
+    <div class="filter-group"><span class="filter-label">Mês</span>${['Todos',...MESES].map(m=>`<span class="pill ${f.mes===m?'active':''}" onclick="setOcF('mes','${m}')" role="button">${m}</span>`).join('')}</div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-card"><h3>Ocorrências por Tipo</h3><div class="chart-sub">Contagem total no período</div><div class="chart-wrap" style="height:230px"><canvas id="ch-oc-tipo"></canvas></div></div>
+    <div class="chart-card"><h3>Evolução Mensal</h3><div class="chart-sub">Jan–Mai 2025</div><div class="chart-wrap" style="height:230px"><canvas id="ch-oc-evol"></canvas></div>
+    </div>
+  </div>
+  <div class="charts-grid">
+    <div class="chart-card"><h3>Top 5 Professores com Mais Registros</h3><div class="chart-sub">Quantidade de ocorrências</div><div class="chart-wrap" style="height:220px"><canvas id="ch-oc-profs"></canvas></div></div>
+    <div class="chart-card"><h3>Ocorrências por Disciplina</h3><div class="chart-sub">Ranking de disciplinas</div><div class="chart-wrap" style="height:220px"><canvas id="ch-oc-disc"></canvas></div></div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-header"><h3>Registros de Ocorrências</h3><span>${data.length} registros</span></div>
+    <div class="tbl-wrap">
+      <table role="table" aria-label="Tabela de ocorrências">
+        <thead><tr><th>Data</th><th>Tipo</th><th>Aluno</th><th>Turma</th><th>Série</th><th>Professor</th><th>Disciplina</th><th>Status</th><th>Ações</th></tr></thead>
+        <tbody>
+          ${data.sort((a,b)=>b.data.localeCompare(a.data)).slice(0,50).map(r=>`<tr>
+            <td>${r.data.split('-').reverse().join('/')}</td>
+            <td><span class="badge ${tipoColor(r.tipo)}">${r.tipo}</span></td>
+            <td>${r.aluno}</td>
+            <td>${r.turma}</td>
+            <td>${r.serie}</td>
+            <td style="max-width:130px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap" title="${r.professor}">${r.professor}</td>
+            <td>${r.disciplina}</td>
+            <td><span class="badge ${statusColor(r.status)}">${r.status}</span></td>
+            <td><button class="btn-icon" onclick="verOcorrencia('${r.id}')" aria-label="Ver detalhes da ocorrência ${r.id}"><i class="ti ti-eye"></i></button></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+
+  setTimeout(() => {
+    const tipoCounts = TIPOS_OC.map(t=>data.filter(o=>o.tipo===t).length);
+    mkChart('ch-oc-tipo', { type:'bar', data:{
+      labels: TIPOS_OC.map(t=>t.length>15?t.slice(0,14)+'…':t),
+      datasets:[{ label:'Ocorrências', data:tipoCounts, backgroundColor:PAL, borderRadius:4 }]
+    }, options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:false } },
+      scales:{ x:{ grid:{ display:false } }, y:{ grid:GRID, beginAtZero:true } }
+    }});
+
+    mkChart('ch-oc-evol', { type:'line', data:{
+      labels: MESES,
+      datasets:[{ label:'Ocorrências', data:MESES.map((_,i)=>data.filter(o=>o.mesIdx===i).length),
+        borderColor:PAL[3], backgroundColor:'rgba(220,38,38,.1)', fill:true, tension:.4, pointRadius:5, pointBackgroundColor:PAL[3] }]
+    }, options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:false } },
+      scales:{ x:{ grid:GRID }, y:{ grid:GRID, beginAtZero:true } }
+    }});
+
+    const profMap = {}; data.forEach(o => { profMap[o.professor]=(profMap[o.professor]||0)+1; });
+    const top5 = Object.entries(profMap).sort((a,b)=>b[1]-a[1]).slice(0,5);
+    mkChart('ch-oc-profs', { type:'bar', data:{
+      labels: top5.map(e=>e[0].replace('Prof. ','').replace('Profa. ','')),
+      datasets:[{ label:'Ocorrências', data:top5.map(e=>e[1]), backgroundColor:'rgba(124,58,237,.75)', borderRadius:4 }]
+    }, options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:false } },
+      scales:{ x:{ grid:GRID }, y:{ grid:{ display:false } } }
+    }});
+
+    const discMap = {}; data.forEach(o => { discMap[o.disciplina]=(discMap[o.disciplina]||0)+1; });
+    const discE = Object.entries(discMap).sort((a,b)=>b[1]-a[1]);
+    mkChart('ch-oc-disc', { type:'bar', data:{
+      labels: discE.map(e=>e[0]),
+      datasets:[{ label:'Ocorrências', data:discE.map(e=>e[1]), backgroundColor:'rgba(37,88,168,.7)', borderRadius:4 }]
+    }, options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:false } },
+      scales:{ x:{ grid:GRID }, y:{ grid:{ display:false } } }
+    }});
+  }, 50);
+}
+function setOcF(k,v){ S.filters.ocorrencias[k]=v; renderOcorrencias(); }
+function verOcorrencia(id) {
+  const oc = OC_DATA.find(o=>o.id===id);
+  if (!oc) return;
+  const body = `
+  <div class="detail-grid">
+    <div class="detail-item"><div class="dl">Data</div><div class="dv">${oc.data.split('-').reverse().join('/')}</div></div>
+    <div class="detail-item"><div class="dl">Tipo</div><div class="dv"><span class="badge ${tipoColor(oc.tipo)}">${oc.tipo}</span></div></div>
+    <div class="detail-item"><div class="dl">Aluno</div><div class="dv">${oc.aluno}</div></div>
+    <div class="detail-item"><div class="dl">Status</div><div class="dv"><span class="badge ${statusColor(oc.status)}">${oc.status}</span></div></div>
+    <div class="detail-item"><div class="dl">Turma</div><div class="dv">${oc.turma}</div></div>
+    <div class="detail-item"><div class="dl">Série</div><div class="dv">${oc.serie}</div></div>
+    <div class="detail-item"><div class="dl">Professor</div><div class="dv">${oc.professor}</div></div>
+    <div class="detail-item"><div class="dl">Disciplina</div><div class="dv">${oc.disciplina}</div></div>
+    <div class="detail-item"><div class="dl">Unidade</div><div class="dv">${oc.unidade}</div></div>
+    <div class="detail-item"><div class="dl">Turno</div><div class="dv">${oc.turno}</div></div>
+    <div class="detail-item" style="grid-column:1/-1"><div class="dl">Descrição</div><div class="dv">${oc.descricao}</div></div>
+  </div>
+  <div class="history-label">Histórico de Atualizações</div>
+  ${oc.historico.map(h=>`<div class="history-item"><div class="hdate"><i class="ti ti-calendar" style="margin-right:4px"></i>${h.data.split('-').reverse().join('/')}</div><div class="hdesc">${h.desc}</div></div>`).join('')}`;
+  openModal(`Ocorrência #${oc.id}`, body);
+}
+
+// ═══════════════════════════════════════════════════════════════
+// PAGE 4 — DEVERES DE CASA
+// ═══════════════════════════════════════════════════════════════
+function renderDeveres() {
+  const el = document.getElementById('page-deveres');
+  const f  = S.filters.deveres;
+
+  let data = filterByUnit(DEV_DATA);
+  if (f.unidade !== 'Todas' && isGeral()) data = data.filter(r=>r.unidade===f.unidade);
+  if (f.serie !== 'Todas')      data = data.filter(r=>r.serie===f.serie);
+  if (f.disciplina !== 'Todos') data = data.filter(r=>r.disciplina===f.disciplina);
+  if (f.mes !== 'Todos')        data = data.filter(r=>r.mes===f.mes);
+
+  const avgPct = data.length ? +(data.reduce((s,r)=>s+r.pct,0)/data.length).toFixed(1) : 0;
+  const byTurma = {};
+  data.forEach(r => { if(!byTurma[r.turmaLabel]) byTurma[r.turmaLabel]=[]; byTurma[r.turmaLabel].push(r.pct); });
+  const avgT = Object.entries(byTurma).map(([t,v]) => ({ t, v:+(v.reduce((a,b)=>a+b,0)/v.length).toFixed(1) })).sort((a,b)=>b.v-a.v);
+  const best  = avgT[0] || { t:'—', v:0 };
+  const worst = avgT[avgT.length-1] || { t:'—', v:0 };
+
+  el.innerHTML = `
+  <div class="page-header"><h1>Deveres de Casa</h1><p>Monitoramento do cumprimento de tarefas domiciliares</p></div>
+  <div class="kpi-grid">
+    <div class="kpi-card"><div class="kpi-icon blue"><i class="ti ti-percent"></i></div><div class="kpi-label">Média de Cumprimento</div><div class="kpi-value">${avgPct}%</div><div class="kpi-sub"><span class="trend ${avgPct>=75?'up':'down'}">${avgPct>=75?'↑ Bom':'↓ Atenção'}</span></div></div>
+    <div class="kpi-card"><div class="kpi-icon green"><i class="ti ti-trophy"></i></div><div class="kpi-label">Melhor Turma</div><div class="kpi-value" style="font-size:16px;line-height:1.3">${best.t}</div><div class="kpi-sub">${best.v}% de cumprimento</div></div>
+    <div class="kpi-card"><div class="kpi-icon red"><i class="ti ti-mood-sad"></i></div><div class="kpi-label">Mais Pendências</div><div class="kpi-value" style="font-size:16px;line-height:1.3">${worst.t}</div><div class="kpi-sub">${worst.v}% de cumprimento</div></div>
+    <div class="kpi-card"><div class="kpi-icon amber"><i class="ti ti-file-description"></i></div><div class="kpi-label">Registros no Período</div><div class="kpi-value">${data.length}</div><div class="kpi-sub">Entregas registradas</div></div>
+  </div>
+
+  <div class="filters-bar">
+    ${isGeral()?`<div class="filter-group"><span class="filter-label">Unidade</span><select class="filter-select" onchange="setDevF('unidade',this.value)"><option>Todas</option>${UNIDADES.map(u=>`<option ${f.unidade===u?'selected':''}>${u}</option>`).join('')}</select></div>`:''}
+    <div class="filter-group"><span class="filter-label">Série</span><select class="filter-select" onchange="setDevF('serie',this.value)"><option value="Todas">Todas</option>${SERIES_ALL.map(s=>`<option ${f.serie===s?'selected':''}>${s}</option>`).join('')}</select></div>
+    <div class="filter-group"><span class="filter-label">Disciplina</span><select class="filter-select" onchange="setDevF('disciplina',this.value)"><option>Todos</option>${DISCIPLINAS.map(d=>`<option ${f.disciplina===d?'selected':''}>${d}</option>`).join('')}</select></div>
+    <div class="filter-group"><span class="filter-label">Mês</span>${['Todos',...MESES].map(m=>`<span class="pill ${f.mes===m?'active':''}" onclick="setDevF('mes','${m}')" role="button">${m}</span>`).join('')}</div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-card"><h3>Cumprimento por Turma (Top 15)</h3><div class="chart-sub">% médio ordenado</div><div class="chart-wrap" style="height:280px"><canvas id="ch-d-turma"></canvas></div></div>
+    <div class="chart-card"><h3>Evolução Semanal</h3><div class="chart-sub">% médio de cumprimento</div><div class="chart-wrap" style="height:280px"><canvas id="ch-d-evol"></canvas></div></div>
+  </div>
+  <div class="charts-grid">
+    <div class="chart-card"><h3>Cumprimento por Disciplina</h3><div class="chart-sub">% médio por disciplina</div><div class="chart-wrap" style="height:220px"><canvas id="ch-d-disc"></canvas></div></div>
+    <div class="chart-card">
+      <h3>Heatmap: Turma × Disciplina</h3>
+      <div class="chart-sub">% cumprimento (verde = alto, vermelho = baixo)</div>
+      <div class="heatmap-wrap" id="heatmap-box"></div>
+    </div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-header"><h3>Registros Detalhados</h3><span>${data.length} registros</span></div>
+    <div class="tbl-wrap">
+      <table role="table" aria-label="Tabela de deveres de casa">
+        <thead><tr><th>Data</th><th>Turma</th><th>Série</th><th>Disciplina</th><th>Professor</th><th>Fizeram</th><th>Não Fizeram</th><th>Total</th><th>% Cumpr.</th></tr></thead>
+        <tbody>
+          ${data.sort((a,b)=>b.pct-a.pct).slice(0,50).map(r=>`<tr>
+            <td>${r.data.split('-').reverse().join('/')}</td>
+            <td>${r.turmaLabel}</td><td>${r.serie}</td><td>${r.disciplina}</td>
+            <td style="max-width:110px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${r.professor}</td>
+            <td><span class="badge green">${r.alunosFizeram}</span></td>
+            <td><span class="badge red">${r.alunosNaoFizeram}</span></td>
+            <td>${r.totalAlunos}</td>
+            <td><strong style="color:${r.pct>=75?'var(--green)':r.pct>=60?'var(--amber)':'var(--red)'}">${r.pct}%</strong></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+
+  setTimeout(() => {
+    const top15 = avgT.slice(0,15);
+    mkChart('ch-d-turma', { type:'bar', data:{
+      labels: top15.map(e=>e.t),
+      datasets:[{ label:'% Cumprimento', data:top15.map(e=>e.v), borderRadius:4,
+        backgroundColor: top15.map(e=>e.v>=75?'rgba(22,163,74,.75)':e.v>=60?'rgba(217,119,6,.75)':'rgba(220,38,38,.75)') }]
+    }, options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:false } },
+      scales:{ x:{ grid:GRID, max:100 }, y:{ grid:{ display:false } } }
+    }});
+
+    // Evolução semanal
+    const semLabels = [], semData = [];
+    MESES.forEach((m,mi) => [1,2,3,4].forEach(s => {
+      semLabels.push(`${m}/S${s}`);
+      const rows = data.filter(r=>r.mesIdx===mi&&r.semana===s);
+      semData.push(rows.length ? +(rows.reduce((a,r)=>a+r.pct,0)/rows.length).toFixed(1) : null);
+    }));
+    mkChart('ch-d-evol', { type:'line', data:{
+      labels: semLabels,
+      datasets:[{ label:'% Cumprimento', data:semData, borderColor:PAL[1], backgroundColor:'rgba(22,163,74,.1)',
+        fill:true, tension:.4, pointRadius:3, spanGaps:true }]
+    }, options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:false } },
+      scales:{ x:{ grid:GRID, ticks:{ maxTicksLimit:10 } }, y:{ grid:GRID, min:40, max:100 } }
+    }});
+
+    // Por disciplina
+    const discAvg = DISCIPLINAS.map(d=>{ const rows=data.filter(r=>r.disciplina===d); return rows.length?+(rows.reduce((s,r)=>s+r.pct,0)/rows.length).toFixed(1):0; });
+    mkChart('ch-d-disc', { type:'bar', data:{
+      labels: DISCIPLINAS,
+      datasets:[{ label:'% Médio', data:discAvg, backgroundColor:PAL.slice(0,10).map(c=>c+'CC'), borderRadius:4 }]
+    }, options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:false } },
+      scales:{ x:{ grid:{ display:false }, ticks:{ maxRotation:45 } }, y:{ grid:GRID, max:100 } }
+    }});
+
+    // Heatmap
+    const hbox = document.getElementById('heatmap-box');
+    if (hbox) {
+      const turmasH = [...new Set(data.map(r=>r.turmaLabel))].slice(0,12);
+      const discH   = [...new Set(data.map(r=>r.disciplina))].slice(0,8);
+      let htm = '<table class="heatmap-table"><thead><tr><th>Turma</th>';
+      discH.forEach(d => { htm += `<th>${d.slice(0,6)}</th>`; });
+      htm += '</tr></thead><tbody>';
+      turmasH.forEach(t => {
+        htm += `<tr><td class="row-label">${t}</td>`;
+        discH.forEach(d => {
+          const rows = data.filter(r=>r.turmaLabel===t&&r.disciplina===d);
+          const pct  = rows.length ? Math.round(rows.reduce((s,r)=>s+r.pct,0)/rows.length) : null;
+          const hue  = pct != null ? Math.round(pct * 1.2) : 60;
+          const bg   = pct != null ? `hsl(${hue},65%,92%)` : '#f4f7fb';
+          const clr  = pct != null ? (pct>=75?'#16A34A':pct>=60?'#D97706':'#DC2626') : '#8896B0';
+          htm += `<td style="background:${bg};color:${clr}">${pct!=null?pct+'%':'—'}</td>`;
+        });
+        htm += '</tr>';
+      });
+      htm += '</tbody></table>';
+      hbox.innerHTML = htm;
+    }
+  }, 50);
+}
+function setDevF(k,v){ S.filters.deveres[k]=v; renderDeveres(); }
+
+// ═══════════════════════════════════════════════════════════════
+// PAGE 5 — DESEMPENHO ACADÊMICO
+// ═══════════════════════════════════════════════════════════════
+function renderDesempenho() {
+  const el = document.getElementById('page-desempenho');
+  const f  = S.filters.desempenho;
+
+  let data = filterByUnit(DESEM_DATA);
+  if (f.unidade !== 'Todas' && isGeral()) data = data.filter(r=>r.unidade===f.unidade);
+  if (f.serie !== 'Todas')       data = data.filter(r=>r.serie===f.serie);
+  if (f.turma !== 'Todas')       data = data.filter(r=>r.turmaLabel===f.turma);
+  if (f.disciplina !== 'Todos')  data = data.filter(r=>r.disciplina===f.disciplina);
+  if (f.bimestre !== 'Todos')    data = data.filter(r=>r.bimestre===+f.bimestre);
+  if (f.situacao !== 'Todos')    data = data.filter(r=>r.situacao===f.situacao);
+
+  const mediaGeral = data.length ? +(data.reduce((s,r)=>s+r.nota,0)/data.length).toFixed(2) : 0;
+  const pctRecup   = data.length ? +(data.filter(r=>r.situacao==='Em Recuperação').length/data.length*100).toFixed(1) : 0;
+  const pctAprov   = data.length ? +(data.filter(r=>r.situacao==='Aprovado').length/data.length*100).toFixed(1) : 0;
+  const discM      = DISCIPLINAS.slice(0,6).map(d=>{ const rows=data.filter(r=>r.disciplina===d); return{d,m:rows.length?+(rows.reduce((s,r)=>s+r.nota,0)/rows.length).toFixed(2):0}; }).sort((a,b)=>b.m-a.m);
+  const bestDisc   = discM[0]||{d:'—',m:0};
+
+  const turmasU = [...new Set(data.map(r=>r.turmaLabel))].sort();
+
+  el.innerHTML = `
+  <div class="page-header"><h1>Desempenho Acadêmico</h1><p>Análise de notas e situação dos alunos por bimestre</p></div>
+  <div class="kpi-grid">
+    <div class="kpi-card"><div class="kpi-icon blue"><i class="ti ti-chart-line"></i></div><div class="kpi-label">Média Geral</div><div class="kpi-value">${mediaGeral}</div><div class="kpi-sub"><span class="trend ${mediaGeral>=6?'up':'down'}">${mediaGeral>=6?'↑ Acima':'↓ Abaixo'} de 6.0</span></div></div>
+    <div class="kpi-card"><div class="kpi-icon amber"><i class="ti ti-refresh"></i></div><div class="kpi-label">Em Recuperação</div><div class="kpi-value">${pctRecup}%</div><div class="kpi-sub">dos alunos</div></div>
+    <div class="kpi-card"><div class="kpi-icon green"><i class="ti ti-award"></i></div><div class="kpi-label">Aprovados</div><div class="kpi-value">${pctAprov}%</div><div class="kpi-sub">dos alunos</div></div>
+    <div class="kpi-card"><div class="kpi-icon purple"><i class="ti ti-star"></i></div><div class="kpi-label">Melhor Disciplina</div><div class="kpi-value" style="font-size:15px;line-height:1.4">${bestDisc.d}</div><div class="kpi-sub">Média ${bestDisc.m}</div></div>
+  </div>
+
+  <div class="filters-bar">
+    ${isGeral()?`<div class="filter-group"><span class="filter-label">Unidade</span><select class="filter-select" onchange="setDesemF('unidade',this.value)"><option>Todas</option>${UNIDADES.map(u=>`<option ${f.unidade===u?'selected':''}>${u}</option>`).join('')}</select></div>`:''}
+    <div class="filter-group"><span class="filter-label">Série</span><select class="filter-select" onchange="setDesemF('serie',this.value)"><option value="Todas">Todas</option>${SERIES_ALL.map(s=>`<option ${f.serie===s?'selected':''}>${s}</option>`).join('')}</select></div>
+    <div class="filter-group"><span class="filter-label">Turma</span><select class="filter-select" onchange="setDesemF('turma',this.value)"><option value="Todas">Todas</option>${turmasU.map(t=>`<option ${f.turma===t?'selected':''}>${t}</option>`).join('')}</select></div>
+    <div class="filter-group"><span class="filter-label">Disciplina</span><select class="filter-select" onchange="setDesemF('disciplina',this.value)"><option>Todos</option>${DISCIPLINAS.slice(0,6).map(d=>`<option ${f.disciplina===d?'selected':''}>${d}</option>`).join('')}</select></div>
+    <div class="filter-group"><span class="filter-label">Bimestre</span>${['Todos','1','2','3'].map(b=>`<span class="pill ${f.bimestre===b?'active':''}" onclick="setDesemF('bimestre','${b}')" role="button">${b==='Todos'?'Todos':b+'º Bim'}</span>`).join('')}</div>
+    <div class="filter-group"><span class="filter-label">Situação</span>${['Todos','Aprovado','Em Recuperação','Reprovado'].map(s=>`<span class="pill ${f.situacao===s?'active':''}" onclick="setDesemF('situacao','${s}')" role="button" style="font-size:11px">${s}</span>`).join('')}</div>
+  </div>
+
+  <div class="charts-grid">
+    <div class="chart-card"><h3>Média por Disciplina e Bimestre</h3><div class="chart-sub">Comparativo dos 3 bimestres</div><div class="chart-wrap" style="height:230px"><canvas id="ch-des-disc"></canvas></div></div>
+    <div class="chart-card"><h3>Distribuição de Situação</h3><div class="chart-sub">Aprovados, Recuperação, Reprovados</div><div class="chart-wrap" style="height:230px;max-width:280px;margin:0 auto"><canvas id="ch-des-sit"></canvas></div></div>
+  </div>
+  <div class="charts-grid">
+    <div class="chart-card"><h3>Médias por Série</h3><div class="chart-sub">Comparativo entre séries</div><div class="chart-wrap" style="height:230px"><canvas id="ch-des-serie"></canvas></div></div>
+    <div class="chart-card"><h3>Histograma de Notas</h3><div class="chart-sub">Distribuição por faixa de nota</div><div class="chart-wrap" style="height:230px"><canvas id="ch-des-hist"></canvas></div></div>
+  </div>
+
+  <div class="table-card">
+    <div class="table-header"><h3>Registros de Desempenho</h3><span>${Math.min(data.length,60)} de ${data.length} registros</span></div>
+    <div class="tbl-wrap">
+      <table role="table" aria-label="Tabela de desempenho acadêmico">
+        <thead><tr><th>Aluno</th><th>Turma</th><th>Série</th><th>Disciplina</th><th>Bimestre</th><th>Nota</th><th>Situação</th></tr></thead>
+        <tbody>
+          ${data.slice(0,60).map(r=>`<tr>
+            <td>${r.nome}</td>
+            <td>${r.turmaLabel}</td>
+            <td>${r.serie}</td>
+            <td>${r.disciplina}</td>
+            <td>${r.bimestre}º Bimestre</td>
+            <td><strong style="color:${r.nota>=6?'var(--green)':r.nota>=4?'var(--amber)':'var(--red)'}">${r.nota}</strong></td>
+            <td><span class="badge ${r.situacao==='Aprovado'?'green':r.situacao==='Em Recuperação'?'amber':'red'}">${r.situacao}</span></td>
+          </tr>`).join('')}
+        </tbody>
+      </table>
+    </div>
+  </div>`;
+
+  setTimeout(() => {
+    const discLabels = DISCIPLINAS.slice(0,6);
+    mkChart('ch-des-disc', { type:'bar', data:{
+      labels: discLabels,
+      datasets: [1,2,3].map((b,i)=>({
+        label: `${b}º Bim`,
+        data: discLabels.map(d=>{ const rows=data.filter(r=>r.disciplina===d&&r.bimestre===b); return rows.length?+(rows.reduce((s,r)=>s+r.nota,0)/rows.length).toFixed(2):0; }),
+        backgroundColor: PAL[i], borderRadius:3
+      }))
+    }, options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ position:'bottom', labels:{ boxWidth:10 } } },
+      scales:{ x:{ grid:{ display:false } }, y:{ grid:GRID, min:0, max:10 } }
+    }});
+
+    mkChart('ch-des-sit', { type:'doughnut', data:{
+      labels:['Aprovado','Em Recuperação','Reprovado'],
+      datasets:[{ data:['Aprovado','Em Recuperação','Reprovado'].map(s=>data.filter(r=>r.situacao===s).length),
+        backgroundColor:['rgba(22,163,74,.8)','rgba(217,119,6,.8)','rgba(220,38,38,.8)'], borderWidth:2, borderColor:'#fff' }]
+    }, options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ position:'bottom', labels:{ boxWidth:10, font:{size:11} } } }
+    }});
+
+    const medSeries = SERIES_ALL.map(s=>{ const rows=data.filter(r=>r.serie===s); return rows.length?+(rows.reduce((a,r)=>a+r.nota,0)/rows.length).toFixed(2):0; });
+    mkChart('ch-des-serie', { type:'bar', data:{
+      labels: SERIES_ALL,
+      datasets:[{ label:'Média', data:medSeries, borderRadius:4,
+        backgroundColor: medSeries.map(v=>v>=6?'rgba(22,163,74,.75)':v>=4?'rgba(217,119,6,.75)':'rgba(220,38,38,.75)') }]
+    }, options:{ indexAxis:'y', responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:false } },
+      scales:{ x:{ grid:GRID, min:0, max:10 }, y:{ grid:{ display:false } } }
+    }});
+
+    const faixas = ['0–2','2–4','4–6','6–8','8–10'];
+    mkChart('ch-des-hist', { type:'bar', data:{
+      labels: faixas,
+      datasets:[{ label:'Alunos', borderRadius:4,
+        data:[data.filter(r=>r.nota<2).length, data.filter(r=>r.nota>=2&&r.nota<4).length, data.filter(r=>r.nota>=4&&r.nota<6).length, data.filter(r=>r.nota>=6&&r.nota<8).length, data.filter(r=>r.nota>=8).length],
+        backgroundColor:['rgba(220,38,38,.85)','rgba(220,38,38,.6)','rgba(217,119,6,.7)','rgba(22,163,74,.7)','rgba(22,163,74,.9)'] }]
+    }, options:{ responsive:true, maintainAspectRatio:false,
+      plugins:{ legend:{ display:false } },
+      scales:{ x:{ grid:{ display:false } }, y:{ grid:GRID, beginAtZero:true } }
+    }});
+  }, 50);
+}
+function setDesemF(k,v){ S.filters.desempenho[k]=v; renderDesempenho(); }
+
+// ═══════════════════════════════════════════════════
+// INIT EVENT LISTENERS
+// ═══════════════════════════════════════════════════
+document.getElementById('login-email').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+document.getElementById('login-senha').addEventListener('keydown', e => { if(e.key==='Enter') doLogin(); });
+document.getElementById('modal-overlay').addEventListener('click', e => { if(e.target===document.getElementById('modal-overlay')) closeModal(); });
+</script>
+</body>
+</html>
